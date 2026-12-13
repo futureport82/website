@@ -80,6 +80,15 @@ nav.main{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));g
 </div>
 </section>
 
+<section class="win" id="s-dl" aria-labelledby="h-dl" hidden>
+<div class="tb"><img class="logo" alt=""><span class="tt">Download</span><div class="stripes"></div></div>
+<div class="center" style="justify-content:center;gap:26px">
+<h1 id="h-dl" style="text-align:center">Choose your computer</h1>
+<div class="comm" id="dls"></div>
+<p id="dl-note" style="font-size:22px;max-width:640px;line-height:1.4"></p>
+</div>
+</section>
+
 <section class="win" id="s-comm" aria-labelledby="h-comm" hidden>
 <div class="tb"><img class="logo" alt=""><span class="tt">Community</span><div class="stripes"></div></div>
 <div class="center" style="justify-content:center;gap:26px">
@@ -91,7 +100,7 @@ nav.main{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));g
 
 <nav class="main" aria-label="Main menu">
 <button type="button" class="bv" id="b-about" style="background:#ff6a00">About Us</button>
-<a class="bv" id="b-dl" target="_blank" rel="noopener" style="background:#0a9cff">Download</a>
+<button type="button" class="bv" id="b-dl" style="background:#0a9cff">Download</button>
 <button type="button" class="bv" id="b-dl-off" disabled>Download<small>Coming soon</small></button>
 <a class="bv" id="b-360" aria-label="Futureport 360" target="_blank" rel="noopener" style="background:#ff3399">360º</a>
 <button type="button" class="bv" id="b-comm" style="background:#0040d0">Community</button>
@@ -106,8 +115,14 @@ nav.main{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));g
 /* =====================================================================
    EDIT HERE. Everything you are likely to change is in this block.
    ===================================================================== */
-var DOWNLOAD_LIVE = false;   // change to true on release day to turn the Download button on
-var DOWNLOAD_URL  = "https://github.com/futureport82/Releases/releases/latest/download/Futureport82Launcher.exe";
+var DOWNLOAD_LIVE = true;    // false shows the Download button as "Coming soon"
+var DOWNLOADS = [
+  { label: "PC", sub: "Windows", color: "#0a9cff",
+    url: "https://github.com/futureport82/Releases/releases/latest/download/Futureport82Launcher.exe" },
+  { label: "Mac", sub: "macOS", color: "#ff6a00",
+    url: "https://github.com/futureport82/Releases/releases/download/20261207final/Futureport82Launcher-Mac.zip" }
+];
+var DOWNLOAD_NOTE = "PC: put the launcher in its own empty folder (not Program Files), then run it.";
 var URL_360       = "https://kuula.co/post/n1/collection/7YF5Q";
 var CRT_EFFECT    = true;    // scanlines and screen curve
 
@@ -176,9 +191,15 @@ var SHOTS = ["data:image/webp;base64,UklGRlyOAABXRUJQVlA4IFCOAABw3AKdASpwA+8BPpV
 
   // bottom buttons
   $("b-360").href = URL_360;
-  $("b-dl").href = DOWNLOAD_URL;
   $("b-dl").hidden = !DOWNLOAD_LIVE;
   $("b-dl-off").hidden = DOWNLOAD_LIVE;
+
+  // downloads
+  DOWNLOADS.forEach(function (d) {
+    var a = el("a", "bv"); a.href = d.url; a.rel = "noopener"; a.style.background = d.color;
+    a.appendChild(document.createTextNode(d.label)); a.appendChild(el("small", null, d.sub)); $("dls").appendChild(a);
+  });
+  $("dl-note").textContent = DOWNLOAD_NOTE;
 
   // community
   COMMUNITY.forEach(function (c) {
@@ -228,12 +249,14 @@ var SHOTS = ["data:image/webp;base64,UklGRlyOAABXRUJQVlA4IFCOAABw3AKdASpwA+8BPpV
   }
   function show(s) {
     screen = s;
-    $("s-home").hidden = s !== "home"; $("s-about").hidden = s !== "about"; $("s-comm").hidden = s !== "comm";
+    $("s-home").hidden = s !== "home"; $("s-about").hidden = s !== "about"; $("s-comm").hidden = s !== "comm"; $("s-dl").hidden = s !== "dl";
+    $("b-dl").setAttribute("aria-current", s === "dl" ? "page" : "false");
     $("b-about").setAttribute("aria-current", s === "about" ? "page" : "false");
     $("b-comm").setAttribute("aria-current", s === "comm" ? "page" : "false");
     if (s === "about") { tab = 0; renderTabs(); renderPane(); }
   }
   $("b-about").onclick = function () { show(screen === "about" ? "home" : "about"); };
+  $("b-dl").onclick = function () { show(screen === "dl" ? "home" : "dl"); };
   $("b-comm").onclick = function () { show(screen === "comm" ? "home" : "comm"); };
   $("lightbox").onclick = function () { this.hidden = true; };
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("lightbox").hidden = true; });
