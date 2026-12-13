@@ -50,6 +50,10 @@ nav.main{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));g
 .lightbox img{max-width:100%;max-height:100%;border:2px solid #b8b0e8}
 .comm{display:flex;flex-wrap:wrap;gap:22px 40px;justify-content:center}
 .comm .bv{width:250px}
+.dlbody{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:0 20px 22px;text-align:center}
+.dltop{flex:0 0 calc(33.3% + 30px);display:flex;align-items:flex-end;justify-content:center}
+h2{margin:14px 0 0;font-size:33px;letter-spacing:.04em;line-height:1.1}
+.dlhelp{display:flex;flex-direction:column;gap:22px;max-width:700px;font-size:22px;line-height:1.4}
 .dateline{color:#ff5aa8;font-weight:700}
 .dateline span{color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -82,10 +86,11 @@ nav.main{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));g
 
 <section class="win" id="s-dl" aria-labelledby="h-dl" hidden>
 <div class="tb"><img class="logo" alt=""><span class="tt">Download</span><div class="stripes"></div></div>
-<div class="center" style="justify-content:center;gap:26px">
-<h1 id="h-dl" style="text-align:center">Choose your computer</h1>
-<div class="comm" id="dls"></div>
-<p id="dl-note" style="font-size:22px;max-width:640px;line-height:1.4"></p>
+<div class="dlbody">
+<h1 id="h-dl" class="sr">Download</h1>
+<div class="dltop"><div class="comm" id="dls"></div></div>
+<h2>Installation Instructions</h2>
+<div class="dlhelp" id="dl-help"></div>
 </div>
 </section>
 
@@ -122,7 +127,10 @@ var DOWNLOADS = [
   { label: "Mac", sub: "macOS", color: "#ff6a00",
     url: "https://github.com/futureport82/Releases/releases/download/20261207final/Futureport82Launcher-Mac.zip" }
 ];
-var DOWNLOAD_NOTE = "PC: put the launcher in its own empty folder (not Program Files), then run it.";
+var DOWNLOAD_HELP = [
+  "PC: Extract the launcher to a new folder and run, which will download the files, then load either from the launcher or futureport82.exe.",
+  "Mac: Unzip to the Applications folder and run."
+];
 var URL_360       = "https://kuula.co/post/n1/collection/7YF5Q";
 var CRT_EFFECT    = true;    // scanlines and screen curve
 
@@ -199,7 +207,7 @@ var SHOTS = ["data:image/webp;base64,UklGRlyOAABXRUJQVlA4IFCOAABw3AKdASpwA+8BPpV
     var a = el("a", "bv"); a.href = d.url; a.rel = "noopener"; a.style.background = d.color;
     a.appendChild(document.createTextNode(d.label)); a.appendChild(el("small", null, d.sub)); $("dls").appendChild(a);
   });
-  $("dl-note").textContent = DOWNLOAD_NOTE;
+  DOWNLOAD_HELP.forEach(function (t) { $("dl-help").appendChild(el("p", null, t)); });
 
   // community
   COMMUNITY.forEach(function (c) {
